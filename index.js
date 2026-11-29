@@ -11,8 +11,8 @@ export const Config = z.object({
   enabled: z.boolean().default(true).description("是否启用 DSH 防休眠守护"),
   mode: z
     .union(["always", "running-only"])
-    .default("always")
-    .description("守护模式：always（DSH 打开期间始终防休眠）或 running-only（仅当有 Agent 会话正在执行时防休眠）"),
+    .default("running-only")
+    .description("守护模式：默认 running-only（仅当有 Agent 轮次正在执行时防休眠，最多 15 秒起停延迟）；always 为主动选择（整个 DSH 会话期间防休眠）；仅 macOS"),
   preventIdleSystemSleep: z
     .boolean()
     .default(true)
@@ -35,7 +35,7 @@ function normalizeConfig(raw = {}) {
   const cfg = typeof raw === "object" && raw !== null ? raw : {};
   return {
     enabled: cfg.enabled !== false,
-    mode: cfg.mode === "running-only" ? "running-only" : "always",
+    mode: cfg.mode === "always" ? "always" : "running-only",
     preventIdleSystemSleep: cfg.preventIdleSystemSleep !== false,
     preventSystemSleepOnAC: cfg.preventSystemSleepOnAC !== false,
     preventDiskSleep: cfg.preventDiskSleep !== false,
@@ -137,8 +137,10 @@ export function apply(ctx, rawConfig) {
   function hasRunningAgent() {
     try {
       const agents = ctx.get?.("agents");
-      if (!agents || typeof agents.values !== "function") return false;
-      for (const agent of agents.values()) {
+      const entries = typeof agents?.list === "function"
+        ? agents.list()
+        : typeof agents?.values === "function" ? agents.values() : [];
+      for (const agent of entries) {
         if (agent?.status === "running") return true;
       }
     } catch {}
@@ -154,7 +156,7 @@ export function apply(ctx, rawConfig) {
       if (!state.child) startCaffeinate();
       return;
     }
-    // running-only mode
+    // Default running-only mode: hold assertions only while an agent turn runs.
     if (hasRunningAgent()) {
       if (!state.child) startCaffeinate();
     } else {
@@ -176,12 +178,12 @@ export function apply(ctx, rawConfig) {
     stopCaffeinate();
   });
 
-  async function handleCommand({ args }) {
-    const sub = String(args ?? "")
+  async function handleCommand({ rawInput, args }) {
+    const sub = String(rawInput ?? args ?? "")
       .trim()
       .toLowerCase();
 
-    if (sub === "on" || sub === "start") {
+    if (sub === "always" || sub === "on" || sub === "start") {
       state.enabled = true;
       state.mode = "always";
       state.preventDisplaySleep = config.preventDisplaySleep;
@@ -210,13 +212,24 @@ export function apply(ctx, rawConfig) {
     const uptimeSec = state.startedAt
       ? Math.max(0, Math.round((Date.now() - state.startedAt.getTime()) / 1000))
       : 0;
+    const statusText = process.platform !== "darwin"
+      ? "⚪ 不支持（仅 macOS）"
+      : isRunning
+        ? `🟢 运行中 (caffeinate PID: \`${state.child.pid}\`, 绑定 DSH Host PID: \`${process.pid}\`, 已持续 ${uptimeSec}s)`
+        : !state.enabled
+          ? "⚪ 已关闭"
+          : state.lastError
+            ? "🔴 启动失败（见最近异常）"
+            : state.mode === "running-only"
+              ? "🟡 待命（running-only 模式，暂无运行中的 Agent 轮次；每 15 秒检查）"
+              : "🟡 待命（always 模式，等待下次自检）";
 
     return {
       kind: "success",
       text: [
         `☕ **DSH 防休眠守护 (dsh-caffeinate)**`,
-        `- 守护状态：${isRunning ? `🟢 运行中 (caffeinate PID: \`${state.child.pid}\`, 绑定 DSH Host PID: \`${process.pid}\`, 已持续 ${uptimeSec}s)` : state.enabled ? "🟡 待命（running-only 模式下暂无运行中会话）" : "⚪ 已关闭"}`,
-        `- 当前模式：\`${state.mode}\`（${state.mode === "always" ? "DSH 运行期间始终防休眠" : "仅当有 Agent 任务运行时防休眠"}）`,
+        `- 守护状态：${statusText}`,
+        `- 当前模式：\`${state.mode}\`（${state.mode === "always" ? "主动选择：整个 DSH 会话期间防休眠" : "默认：仅当有 Agent 轮次运行时防休眠，最多 15 秒起停延迟"}）`,
         `- 启动参数：\`/usr/bin/caffeinate ${state.lastArgs.join(" ")}\``,
         `- 屏幕策略：${state.preventDisplaySleep ? "🔆 保持屏幕常亮 (-d)" : "🌙 允许屏幕正常息屏省电，仅阻止系统/CPU/网络/磁盘休眠 (-i -s -m)"}`,
         state.lastError ? `- 最近异常：${state.lastError}` : "",
@@ -226,7 +239,7 @@ export function apply(ctx, rawConfig) {
         assertions,
         "```",
         ``,
-        `**可用指令**：\`/keepawake status\` · \`/keepawake on\`（允许息屏防系统休眠）· \`/keepawake display\`（连屏幕也保持常亮）· \`/keepawake running\`（仅任务运行时防休眠）· \`/keepawake off\`（关闭插件内防休眠）`,
+        `**可用指令**（仅 macOS）：\`/keepawake status\` · \`/keepawake always\`（整个 DSH 会话期间防休眠；别名 on / start）· \`/keepawake display\`（整个 DSH 会话期间连屏幕也保持常亮）· \`/keepawake running\`（默认模式：仅 Agent 轮次运行时防休眠）· \`/keepawake off\`（关闭插件内防休眠）`,
       ]
         .filter((line) => line !== "")
         .join("\n"),
@@ -236,9 +249,9 @@ export function apply(ctx, rawConfig) {
   ctx.inject(["commands"], (cmdCtx) => {
     const definition = {
       description:
-        "查看或控制 DSH 防休眠守护（Keep Awake）：通过 macOS caffeinate 绑定主进程防止系统/网络/磁盘休眠",
+        "查看或控制 DSH 防休眠守护（仅 macOS）：默认 running-only，仅 Agent 轮次运行时防休眠；always 为整个 DSH 会话期间防休眠",
       input: {
-        hint: "[status | on | display | nodisplay | running | off]",
+        hint: "[status | always | on | display | nodisplay | running | off]",
         attachments: false,
       },
       handler: handleCommand,

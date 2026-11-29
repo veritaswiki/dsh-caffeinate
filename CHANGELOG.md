@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.1.1] - 2026-11-29
+
+### Changed
+
+- **Behaviour change:** the default `mode` is now `running-only` in the Config schema,
+  bundle patch and runtime normalization; omitted or invalid modes also fall back to
+  `running-only`. `enabled` remains `true`. On macOS, sleep is prevented only while
+  an agent turn runs, with up to 15 seconds of start/stop polling delay.
+- `mode: always` remains an explicit opt-in to keeping the machine awake for the
+  whole DSH session; existing explicit `always` configurations retain that behaviour.
+- Added `/keepawake always` (existing `on` / `start` aliases retained); runtime
+  switching uses `/keepawake always|running|off`. Updated help, status, both READMEs
+  and locales to describe the defaults and macOS-only support.
+- Read the host agent registry through `list()` (with a `values()` fallback) and
+  slash-command input through `rawInput` (with an `args` fallback) to match DSH 0.2.2-rc.5.
+- Declared engines: Node `>=20` and DSH `>=0.2.2-rc.1 <0.3.0`.
+
 ## [0.1.0] - 2026-11-11
 
 First public release.

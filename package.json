@@ -1,8 +1,8 @@
 {
   "name": "dsh-caffeinate",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
-  "description": "Keep the Mac awake while DeepSeek Harness runs: a macOS caffeinate child process bound to the host pid with -w, plus the /keepawake command family.",
+  "description": "macOS-only sleep guard for DeepSeek Harness: running-only by default while an agent turn runs, with opt-in always mode for the whole DSH session and /keepawake runtime controls.",
   "license": "MIT",
   "author": {
     "name": "veritaswiki",
@@ -46,6 +46,10 @@
   "publishConfig": {
     "access": "public",
     "provenance": true
+  },
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.2.2-rc.1 <0.3.0"
   },
   "peerDependencies": {
     "@deepseek-ai/schemastery": ">=3.0.0-0"

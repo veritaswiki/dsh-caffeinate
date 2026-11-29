@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "防休眠守护 · Caffeinate",
-    "description": "在 DSH 运行期间调用 macOS 自带的 caffeinate，并用 -w 把断言绑定到宿主进程：允许显示器正常息屏锁屏，但阻止系统、CPU 与磁盘空闲休眠，防止长任务与编队执行被打断。可用 /keepawake 查看与切换。"
+    "description": "仅 macOS。默认启用 running-only：仅当有 Agent 轮次运行时调用 caffeinate 防休眠，起停最多延迟 15 秒。主动选择 mode: always 后会在整个 DSH 会话期间保持机器唤醒。可用 /keepawake always|running|off 在运行时切换；默认允许屏幕正常息屏。"
   }
 }
