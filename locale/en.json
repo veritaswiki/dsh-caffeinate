@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Caffeinate · Sleep Guard",
-    "description": "macOS only. Enabled by default in running-only mode: caffeinate prevents sleep only while an agent turn runs, with up to 15 seconds of start/stop delay. Opt-in mode: always keeps the machine awake for the whole DSH session. Switch at runtime with /keepawake always|running|off; the display may still sleep by default."
+    "description": "macOS only. running-only by default: caffeinate prevents sleep only while an agent turn runs, with up to 15 seconds of start/stop delay. Switching to mode: always keeps the machine awake for the whole DSH session, even with no task running. Switch at runtime with /keepawake always|display|running|off; changes are not persisted and the display may still sleep by default."
   }
 }

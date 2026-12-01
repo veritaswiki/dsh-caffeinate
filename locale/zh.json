@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "防休眠守护 · Caffeinate",
-    "description": "仅 macOS。默认启用 running-only：仅当有 Agent 轮次运行时调用 caffeinate 防休眠，起停最多延迟 15 秒。主动选择 mode: always 后会在整个 DSH 会话期间保持机器唤醒。可用 /keepawake always|running|off 在运行时切换；默认允许屏幕正常息屏。"
+    "description": "仅 macOS。默认 running-only：仅当有 Agent 轮次执行时调用 caffeinate 防休眠，起停最多延迟 15 秒；改成 mode: always 则整个 DSH 会话期间都防休眠，没有任务也保持。用 /keepawake always|display|running|off 在运行时切换，改动不落盘；默认允许显示器正常息屏。"
   }
 }

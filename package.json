@@ -1,6 +1,6 @@
 {
   "name": "dsh-caffeinate",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "description": "macOS-only sleep guard for DeepSeek Harness: running-only by default while an agent turn runs, with opt-in always mode for the whole DSH session and /keepawake runtime controls.",
   "license": "MIT",
@@ -40,6 +40,7 @@
     "assets/icon-180.png",
     "README.md",
     "README.en.md",
+    "ROADMAP.md",
     "CHANGELOG.md",
     "LICENSE"
   ],

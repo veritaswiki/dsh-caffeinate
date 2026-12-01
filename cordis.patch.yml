@@ -3,10 +3,12 @@
 # 由 DSH Loader 读取并把本插件插入为一行 Loader 条目。
 # 注意：insert.name 必须与 package.json 的 name 完全一致，Loader 按包名解析模块。
 #
-# 仅 macOS；默认 running-only：仅当有 Agent 轮次运行时调用 /usr/bin/caffeinate（每 15 秒检查）。
-# mode: always 为主动选择，会在整个 DSH 会话期间防休眠。
-# 末尾固定加 -w <Host PID>，把断言绑到宿主进程生命周期上；
+# 仅 macOS；默认 running-only：仅当有 Agent 轮次执行时调用 /usr/bin/caffeinate（每 15 秒自检一次）。
+# mode: always 为主动选择，整个 DSH 会话期间都防休眠，没有任务也保持。
+# 末尾固定加 -w <宿主进程 PID>，把断言绑到宿主进程生命周期上；
 # 宿主退出或崩溃后 caffeinate 自行释放断言并退出（caffeinate(8) 的 -w 语义）。
+#
+# 下面的 config 是默认值快照：设置表单与 /keepawake 的改动都不回写本文件。
 - insert:
     - id: dsh-caffeinate
       name: 'dsh-caffeinate'

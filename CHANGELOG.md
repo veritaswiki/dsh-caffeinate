@@ -1,5 +1,31 @@
 # Changelog
 
+本项目遵循 [Keep a Changelog](https://keepachangelog.com/) 与[语义化版本](https://semver.org/)。
+
+## [Unreleased]
+
+## [0.1.2] - 2026-12-01
+
+本版**只动文案、报告分节与打包清单**：配置键、默认值、指令语义、子进程起停逻辑与 0.1.1 完全一致，回滚无需迁移。
+
+### 变更
+
+- **设置表单六项说明改为「默认值 + 后果」**：每项写明默认值与改掉的直接结果（例如 `preventDisplaySleep` 默认关闭、开启后显示器不再息屏且不再因息屏自动锁屏；`-s` 只在接入电源时生效）。能从平台读出的事实不再出现在文案里当作选项。
+- **`/keepawake` 报告改为固定分节**：`守护状态` → `系统断言` → `异常`（有才出现）→ `可用指令`，字段顺序固定（状态 / 模式 / 进程 / 已运行 / 参数 / 屏幕 / 本次改动）。
+- **状态词收敛为五个**，同一状态永远同一句话：`运行中` / `待命` / `已关闭` / `启动失败` / `不支持`。
+- **「参数」行区分新旧**：子进程未运行时标注「（上次启动）」，不把旧命令行当成当前生效值。
+- **`pmset` 摘要固定进等宽块**；读取失败或 4 秒超时改按三段式作答（发生了什么 / 当前状态 / 下一步），不再只丢一行错误。
+- **新增「本次改动」行**：每次指令都回答「按了什么、改了什么」，未识别的子命令明说没有改动任何状态。
+- **两条指令的描述与输入提示与真实子命令一致**：`[status | always | display | nodisplay | running | off]`，别名在 README 表中列出。
+- **术语统一**：防休眠 / 断言 / 宿主进程；屏幕相关一律说「阻止显示器息屏」或「允许显示器息屏」。同步更新 `locale/zh.json`、`locale/en.json` 与 `cordis.patch.yml` 的注释。
+- **README.md / README.en.md 按交付宪章十二节重写**，补 npm 徽章、失败行为三段式表、与 `dsh-keep-awake`、`dsh-mac-keep-awake` 的取舍对照；新增 `ROADMAP.md`（维护级计划 + 明确不做 + 风险登记）。
+- `package.json` 的 `files` 增加 `ROADMAP.md`，避免 npm 包里的相对链接指向缺失文件。
+
+### 修复
+
+- **空输入**（直接发 `/keepawake`）原本落到「未识别的词」路径，现在与 `status` 等同：只报告，不提示未识别。
+- **README 曾声称 `display` 与 `running` 二选一**，与代码不符：`/keepawake running` 保留屏幕策略，所以「`-d` + `running-only`」两条指令即可凑出。文档改为按代码行为描述，并把「一条指令到不了这个组合」写进已知限制。
+
 ## [0.1.1] - 2026-11-29
 
 ### Changed
@@ -21,16 +47,13 @@
 
 First public release.
 
-> Version note: earlier iterations used internal sequence numbers (the sections below). The public series restarts here at 0.1.0; internal numbers are not carried over.
+> Version note: earlier iterations used internal sequence numbers (the section below). The public series restarts here at 0.1.0; internal numbers are not carried over.
 
-
-本项目遵循 [Keep a Changelog](https://keepachangelog.com/) 与 [语义化版本](https://semver.org/)。
-
-## [Unreleased]
+## 旧内部版本（2026-11，不属公开序列）
 
 ## [1.0.0] - 2026-11-10
 
-首个公开版本。
+首个内部版本。
 
 ### Added
 
